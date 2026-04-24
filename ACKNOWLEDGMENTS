@@ -1,0 +1,73 @@
+Acknowledgements
+Portions of this DSO Software may utilize the following copyrighted
+material, the use of which is hereby acknowledged.
+
+_____________________
+
+Alibaba Cloud (Qwen2.5-3B-Instruct)
+    Qwen RESEARCH LICENSE AGREEMENT
+    Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+Alibaba Cloud (Qwen2.5-VL-3B-Instruct)
+    Qwen RESEARCH LICENSE AGREEMENT
+    Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+Apple Inc. (SynthBias)
+    Copyright (C) 2025 Apple Inc. All Rights Reserved.
+
+Casper da Costa-Luis and contributors (tqdm)
+    MPL-2.0 2015-2026 (c) Casper da Costa-Luis
+    MIT 2016 (c) on behalf of Google Inc.
+    MIT 2013 (c) Noam Yorav-Raphael, original author.
+    Mozilla Public License v. 2.0 / MIT License
+
+Facebook, Inc. (PyTorch)
+    Copyright (c) 2016-     Facebook, Inc            (Adam Paszke)
+    Copyright (c) 2014-     Facebook, Inc            (Soumith Chintala)
+    Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+    Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+    Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+    Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+    Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+    Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+    Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+
+Holger Krekel and others (pytest)
+    Copyright (c) 2004 Holger Krekel and others
+    MIT License
+
+Intel Corporation (Intel/SocialCounterfactuals)
+    MIT License
+    Copyright (c) 2023-2024 Intel Corporation
+
+Jeffrey A. Clark and contributors (Pillow)
+    Copyright © 1997-2011 by Secret Labs AB
+    Copyright © 1995-2011 by Fredrik Lundh and contributors
+    Copyright © 2010 by Jeffrey 'Alex' Clark and contributors
+    MIT-CMU License
+
+Maksim Kurnikov (pytest-mypy)
+    Copyright 2018 Maksim Kurnikov
+    MIT License
+
+Meme Dough (pytest-cov)
+    Copyright (c) 2010 Meme Dough
+    MIT License
+
+Mikhail Burshteyn (pytest-flake8)
+    Copyright (c) 2019 Mikhail Burshteyn
+    MIT License
+
+NumPy Developers (NumPy)
+    Copyright (c) 2005-2025, NumPy Developers.
+    BSD 3-Clause License
+
+Pandas Development Team (pandas)
+    Copyright (c) 2008-2011, AQR Capital Management, LLC, Lambda Foundry, Inc. and PyData Development Team.
+    Copyright (c) 2011-2026, Open source contributors.
+    BSD 3-Clause License
+
+The Hugging Face team (Huggingface)
+    Copyright 2018- The Hugging Face team. All rights reserved.
+    Apache License Version 2.0
+    http://www.apache.org/licenses/
