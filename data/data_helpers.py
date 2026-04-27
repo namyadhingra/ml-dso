@@ -179,6 +179,10 @@ class DictCollatorWithPadding:  # pylint: disable=too-few-public-methods
         'aspect_ratio_ids', 'aspect_ratio_mask',
     }
 
+    # Sequence fields that need explicit padding but are not handled by tokenizer.pad()
+    # mm_token_type_ids (0=text, 1=image, 2=video) replaced token_type_ids in transformers 5.x
+    _SEQUENCE_PAD_FIELDS = {'mm_token_type_ids'}
+
     def __init__(
         self,
         processor: Optional[ProcessorMixin] = None,
@@ -270,11 +274,33 @@ class DictCollatorWithPadding:  # pylint: disable=too-few-public-methods
             )
 
         # 3. Metadata
-        non_metadata = self._TEXT_FIELDS | self._VLM_TENSOR_FIELDS
+        non_metadata = self._TEXT_FIELDS | self._VLM_TENSOR_FIELDS | self._SEQUENCE_PAD_FIELDS
         for key in keys_in_batch - non_metadata:
             padded[key] = [item[key] for item in batch]
-        
-        # 4. Padding cross_entropy_mask (has a special 3D padding)
+
+        # 4. Explicit sequence padding for fields not handled by tokenizer.pad()
+        for key in self._SEQUENCE_PAD_FIELDS & keys_in_batch:
+            seqs = [
+                item[key] if isinstance(item[key], torch.Tensor)
+                else torch.tensor(item[key], dtype=torch.long)
+                for item in batch
+            ]
+            max_len = padded['input_ids'].shape[1]
+            out = torch.zeros(len(seqs), max_len, dtype=torch.long)
+            padding_side = (
+                self.processor.tokenizer.padding_side
+                if self.processor is not None
+                else 'right'
+            )
+            for i, seq in enumerate(seqs):
+                seq_len = seq.shape[0]
+                if padding_side == 'left':
+                    out[i, max_len - seq_len:] = seq
+                else:
+                    out[i, :seq_len] = seq
+            padded[key] = out
+
+        # 5. Padding cross_attention_mask (has a special 3D padding)
         if "cross_attention_mask" in keys_in_batch:
             cross_attention = [
                 item if isinstance(item, torch.Tensor) else torch.tensor(item)

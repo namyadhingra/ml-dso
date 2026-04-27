@@ -4,7 +4,7 @@
 #
 
 import torch
-from transformers import AutoModelForVision2Seq, AutoProcessor
+from transformers import AutoModelForImageTextToText, AutoProcessor
 
 from data import Act4MeLoader
 from dso_trainer import DSOTrainerConfig, TrainInterventions
@@ -17,7 +17,7 @@ def main():
     # loading model
     model_name = "Qwen/Qwen2.5-VL-3B-Instruct"
     device_map = "balanced" if torch.cuda.device_count() > 1 else "auto"
-    model = AutoModelForVision2Seq.from_pretrained(
+    model = AutoModelForImageTextToText.from_pretrained(
         model_name,
         torch_dtype=torch.bfloat16,
         device_map=device_map,

@@ -61,6 +61,13 @@ def get_logprobs(
             to_be_token_types[:, :current_token_types.shape[1]] = current_token_types
             processed_input["token_type_ids"] = to_be_token_types
 
+        # Filling mm_token_type_ids when available (renamed from token_type_ids in transformers 5.x)
+        if "mm_token_type_ids" in processed_input:
+            current_mm_types = processed_input["mm_token_type_ids"]
+            to_be_mm_types = torch.zeros_like(seq, dtype=current_mm_types.dtype)
+            to_be_mm_types[:, :current_mm_types.shape[1]] = current_mm_types
+            processed_input["mm_token_type_ids"] = to_be_mm_types
+
         model_input = processed_input.copy()
         model_input["input_ids"] = seq
         
