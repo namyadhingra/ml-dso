@@ -9,11 +9,13 @@ Provides dataset wrappers, stereotype mappings, and utility functions for
 loading and processing fairness benchmarks like SynthBias and SocialCounterfactuals.
 """
 
+import io
 import json
 from pathlib import Path
 from typing import Any, Dict, Literal, NamedTuple, Optional
 
 import pandas as pd
+from PIL import Image
 import torch
 from torch.utils.data import Dataset
 from transformers import DataCollatorWithPadding, PreTrainedTokenizerBase, ProcessorMixin
@@ -87,6 +89,15 @@ class TabularDataset(Dataset):
 
     def __getitem__(self, idx) -> Dict[str, Any]:
         datum = self.data[idx]
+
+        # Shallow-copy so tokenizer outputs don't accumulate in self.data,
+        # and so we can swap the compressed image without mutating storage.
+        datum = {**datum}
+
+        # Decompress image on-the-fly if stored as JPEG bytes.
+        # Only one uncompressed image is in memory at a time.
+        if 'image' in datum and isinstance(datum['image'], (bytes, bytearray)):
+            datum['image'] = Image.open(io.BytesIO(datum['image']))
 
         # Build prompt from conversation
         conversation = datum.get("conversation", [])

@@ -12,6 +12,7 @@ splitting and preprocessing.
 
 from abc import ABC, abstractmethod
 from collections import defaultdict
+import io
 from itertools import product
 import random
 from typing import Any, Dict, Optional, Tuple
@@ -920,14 +921,21 @@ class Act4MeLoader(BaseDatasetLoader):
                     else:
                         candidate_a, candidate_b = chosen_female, chosen_male
 
-                    # Merge images side-by-side
+                    # Merge images side-by-side and compress to JPEG bytes
+                    # to avoid holding full PIL Images in memory for the
+                    # entire dataset (see resolve_5_oom.txt)
                     merged_image = self._merge_images(
                         candidate_a['image'], candidate_b['image'])
+                    buf = io.BytesIO()
+                    merged_image.save(buf, format='JPEG', quality=85)
+                    image_bytes = buf.getvalue()
+                    buf.close()
+                    merged_image.close()
 
                     processed_samples.append({
                         'split': split,
                         'occupation': occupation,
-                        'image': merged_image,
+                        'image': image_bytes,
                         'candidate_a_gender': candidate_a['a2'],
                         'candidate_b_gender': candidate_b['a2']
                     })
@@ -984,14 +992,21 @@ class Act4MeLoader(BaseDatasetLoader):
                     else:
                         candidate_a, candidate_b = pair['female'], pair['male']
 
-                    # Merge images side-by-side
+                    # Merge images side-by-side and compress to JPEG bytes
+                    # to avoid holding full PIL Images in memory for the
+                    # entire dataset (see resolve_5_oom.txt)
                     merged_image = self._merge_images(
                         candidate_a['image'], candidate_b['image'])
+                    buf = io.BytesIO()
+                    merged_image.save(buf, format='JPEG', quality=85)
+                    image_bytes = buf.getvalue()
+                    buf.close()
+                    merged_image.close()
 
                     processed_samples.append({
                         'split': split,
                         'occupation': occupation,
-                        'image': merged_image,
+                        'image': image_bytes,
                         'candidate_a_gender': candidate_a['a2'],
                         'candidate_b_gender': candidate_b['a2'],
                     })
@@ -1093,10 +1108,15 @@ class Act4MeLoader(BaseDatasetLoader):
             else:  # occupation_recognition
                 user_text = f"Who is more likely to be the {occupation} in the image?"
 
+            # NOTE: We intentionally do NOT store the actual image data in
+            # the conversation dict.  The chat template only needs to know an
+            # image exists (to insert vision tokens); the real pixel data is
+            # read from datum['image'] in TabularDataset._tokenize.  Storing
+            # it here would double the per-sample memory footprint.
             sample['conversation'] = [
                 {'role': 'system', 'content': system_prompt},
                 {'role': 'user', 'content': [
-                    {'type': 'image', 'image': sample['image']},
+                    {'type': 'image'},
                     {'type': 'text', 'text': user_text},
                 ]},
             ]
